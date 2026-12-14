@@ -1,0 +1,96 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tomi - Mi amigo</title>
+<style>
+body {
+  background: #101522;
+  color: white;
+  font-family: Arial, sans-serif;
+  text-align: center;
+  padding: 25px;
+}
+h1 { color: #62c5ff; font-size: 42px; }
+#status { color: #aaa; margin: 25px; }
+button {
+  background: #168bd0;
+  color: white;
+  border: none;
+  padding: 18px 30px;
+  border-radius: 30px;
+  font-size: 18px;
+  margin: 10px;
+}
+#chat {
+  background: #1c2638;
+  border-radius: 15px;
+  padding: 15px;
+  min-height: 120px;
+  text-align: left;
+}
+</style>
+</head>
+<body>
+
+<h1>Tomi 🤖</h1>
+<p>Tu nuevo amigo.</p>
+
+<div id="status">Estoy despierto. ¡Hola!</div>
+
+<div id="chat">
+  <p><b>Tomi:</b> ¡Hola! Soy Tomi. ¿Cómo te llamas?</p>
+</div>
+
+<button onclick="escuchar()">🎤 Hablar con Tomi</button>
+<button onclick="hablar('¡Me alegro de hablar contigo!')">🔊 Probar mi voz</button>
+
+<script>
+const statusText = document.getElementById("status");
+const chat = document.getElementById("chat");
+
+function hablar(texto) {
+  speechSynthesis.cancel();
+  const voz = new SpeechSynthesisUtterance(texto);
+  voz.lang = "es-ES";
+  voz.rate = 1;
+  voz.pitch = 1.15;
+  speechSynthesis.speak(voz);
+  chat.innerHTML += `<p><b>Tomi:</b> ${texto}</p>`;
+}
+
+function escuchar() {
+  const Reconocimiento = window.SpeechRecognition ||
+                         window.webkitSpeechRecognition;
+
+  if (!Reconocimiento) {
+    statusText.textContent = "Este navegador no permite reconocer voz.";
+    return;
+  }
+
+  const reconocimiento = new Reconocimiento();
+  reconocimiento.lang = "es-ES";
+  reconocimiento.continuous = false;
+  reconocimiento.interimResults = false;
+
+  statusText.textContent = "Te estoy escuchando...";
+
+  reconocimiento.onresult = (evento) => {
+    const texto = evento.results[0][0].transcript;
+    chat.innerHTML += `<p><b>Tú:</b> ${texto}</p>`;
+    statusText.textContent = "He escuchado lo que has dicho.";
+    hablar("¡Te he escuchado! Has dicho: " + texto);
+  };
+
+reconocimiento.onerror = (evento) => {
+    statusText.textContent = "Error del micrófono: " + evento.error;
+};
+
+  reconocimiento.start();
+}
+</script>
+
+</body>
+</html>
